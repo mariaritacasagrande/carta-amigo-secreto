@@ -285,6 +285,20 @@
   var yt = null, ytReady = false, pendingYt = null, errorsInARow = 0, kickTimer = null;
   var spApi = null, spCtl = null, spWaiting = [], spStarted = false, spLast = 0, spDone = false, spTimer = null;
 
+  /* each track can have more than one source: other YouTube uploads, then Spotify.
+     if one does not play here, the next is tried before the track is skipped */
+  var SRCS = TRACKS.map(function (tr) {
+    var l = [];
+    if (tr.yt) l.push({ yt: tr.yt });
+    (tr.alts || []).forEach(function (id) { l.push({ yt: id }); });
+    if (tr.sp) l.push({ sp: tr.sp });
+    if (tr.spf) l.push({ sp: tr.spf });
+    return l;
+  });
+  var srcAt = TRACKS.map(function () { return 0; });
+  function src(i) { i = (i === undefined) ? cur : i; return SRCS[i][srcAt[i]]; }
+  window.__src = function (i) { return { at: srcAt[i], src: src(i) }; };
+
   function identity() { var a = []; for (var i = 0; i < N; i++) a.push(i); return a; }
   order = identity();
 
@@ -299,7 +313,7 @@
     });
     document.body.classList.toggle("is-playing", playing);
     els.toggle.setAttribute("aria-label", playing ? "Pausar" : "Tocar");
-    els.sp.hidden = !(tr.sp && started);
+    els.sp.hidden = !(src().sp && started);
     els.mini.hidden = !started;
     els.miniTitle.textContent = tr.t;
     els.miniToggle.textContent = playing ? "pausar" : "tocar";
@@ -312,7 +326,7 @@
     yt = new YT.Player("yt", {
       width: "100%",
       height: "100%",
-      videoId: TRACKS[0].yt,
+      videoId: src(0).yt || "",
       playerVars: vars,
       events: {
         onReady: function () {
@@ -320,7 +334,7 @@
           if (pendingYt !== null) { var i = pendingYt; pendingYt = null; play(i); }
         },
         onStateChange: function (e) {
-          if (TRACKS[cur].sp) return;
+          if (src().sp) return;
           var S = YT.PlayerState;
           if (e.data === S.PLAYING) {
             clearTimeout(kickTimer);
@@ -334,6 +348,13 @@
         },
         onError: function () {
           clearTimeout(kickTimer);
+          if (!started || src().sp) return;
+          if (srcAt[cur] < SRCS[cur].length - 1) {
+            srcAt[cur]++;
+            var again = cur;
+            setTimeout(function () { if (cur === again) play(again); }, 200);
+            return;
+          }
           els.rows[cur].classList.add("is-off");
           errorsInARow++;
           if (errorsInARow < N) setTimeout(function () { step(1); }, 300);
@@ -378,7 +399,7 @@
     }
   }
   function onSpUpdate(e) {
-    if (!TRACKS[cur].sp || spDone) return;
+    if (!src().sp || spDone) return;
     var d = e.data || {};
     var dur = d.duration || 0, p = d.position || 0;
     if (!d.isPaused && p > 0) {
@@ -402,7 +423,7 @@
         spApi.createController(holder, { uri: uri, width: "100%", height: 152 }, function (ctl) {
           spCtl = ctl;
           ctl.addListener("playback_update", onSpUpdate);
-          ctl.addListener("ready", function () { if (TRACKS[cur].sp) ctl.play(); });
+          ctl.addListener("ready", function () { if (src().sp) ctl.play(); });
         });
       } else {
         spCtl.loadUri(uri);
@@ -410,9 +431,9 @@
       }
     });
     spTimer = setTimeout(function () {
-      if (TRACKS[cur].sp && !spStarted) {
-        note("essa faixa só existe no Spotify: toca no play dele. se não tocar, a lista segue");
-        spTimer = setTimeout(function () { if (TRACKS[cur].sp && !spStarted) step(1); }, 20000);
+      if (src().sp && !spStarted) {
+        note("essa faixa toca pelo Spotify: se não começar, aperta o play dele. se não tocar, a lista segue");
+        spTimer = setTimeout(function () { if (src().sp && !spStarted) step(1); }, 20000);
       }
     }, 6000);
   }
@@ -432,7 +453,7 @@
     started = true; musicStarted = true;
     document.body.classList.add("is-started");
     note("");
-    var tr = TRACKS[cur];
+    var tr = src();
     render();
     if (tr.sp) {
       if (yt && ytReady) { try { yt.pauseVideo(); } catch (err) {} }
@@ -445,7 +466,7 @@
     clearTimeout(kickTimer);
     var want = cur;
     kickTimer = setTimeout(function () {
-      if (cur === want && !playing && !TRACKS[cur].sp) note("se não começou, toca no vídeo aqui do lado");
+      if (cur === want && !playing && !src().sp) note("se não começou, toca no vídeo aqui do lado");
     }, 3500);
   }
   function step(dir) {
@@ -454,7 +475,7 @@
   }
   function toggle() {
     if (isFile) { fileNotice(); return; }
-    var tr = TRACKS[cur];
+    var tr = src();
     if (!started) { play(cur); return; }
     if (tr.sp) { if (spCtl) spCtl.togglePlay(); else playSpotify(tr.sp); return; }
     if (!ytReady) return;
