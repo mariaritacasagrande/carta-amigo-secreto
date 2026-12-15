@@ -1,0 +1,185 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:#8f1b1d url(assets/feltro.jpg) repeat;
+  overflow:hidden;
+  font-family:"Patrick Hand",cursive;
+  color:#2335b5;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+
+/* ---------- stage and book ---------- */
+.stage{position:fixed;inset:0;perspective:2600px}
+.book{
+  position:absolute;left:50%;top:50%;
+  width:1120px;height:780px;margin:-390px 0 0 -560px;
+  transform-style:preserve-3d;
+  transition:transform .8s cubic-bezier(.35,.1,.25,1);
+}
+.book.single{width:560px;margin-left:-280px}
+.leaf{
+  position:absolute;top:0;left:560px;width:560px;height:780px;
+  transform-origin:0 50%;transform-style:preserve-3d;
+  transition:transform .95s cubic-bezier(.33,.06,.22,1);
+  pointer-events:none;
+}
+.face{pointer-events:auto}
+.face[inert]{pointer-events:none}
+.single .leaf{left:0}
+.leaf.flipped{transform:rotateY(-179.9deg)}
+.face{
+  position:absolute;inset:0;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:#f4f2eb url(assets/papel.png);
+}
+.face.back{transform:rotateY(180deg)}
+/* the fold: right pages darken at their left edge, left pages at their right edge */
+.face.front{box-shadow:inset 22px 0 26px -18px rgba(40,25,10,.38), 0 0 0 1px rgba(0,0,0,.04)}
+.face.back{box-shadow:inset -22px 0 26px -18px rgba(40,25,10,.38), 0 0 0 1px rgba(0,0,0,.04)}
+.single .face.front{box-shadow:inset 6px 0 10px -6px rgba(40,25,10,.3)}
+.shade{position:absolute;inset:0;background:#2a1a0c;opacity:0;pointer-events:none}
+.leaf.turning .face.front .shade{animation:shadeA .95s ease}
+.leaf.turning .face.back .shade{animation:shadeB .95s ease}
+@keyframes shadeA{0%{opacity:0}50%{opacity:.22}100%{opacity:.05}}
+@keyframes shadeB{0%{opacity:.22}50%{opacity:.12}100%{opacity:0}}
+/* page stack edges and shadow on the felt */
+.under{position:absolute;top:0;height:780px;width:560px;background:#ebe8de;pointer-events:none}
+.under.r{left:560px;box-shadow:3px 3px 0 #e2ded2,6px 6px 0 #d9d4c6,10px 14px 24px rgba(30,5,5,.55)}
+.under.l{left:0;box-shadow:-3px 3px 0 #e2ded2,-6px 6px 0 #d9d4c6,-10px 14px 24px rgba(30,5,5,.55)}
+.single .under.r{left:0}
+.under[hidden]{display:none}
+
+.pg{position:relative;width:560px;height:780px}
+.book:not(.ready) .pg{display:none}
+
+/* ---------- page furniture ---------- */
+.ab{position:absolute}
+.fo{position:absolute;top:14px;font:700 9.5px/1 Archivo,sans-serif;font-stretch:62%;
+  letter-spacing:.14em;text-transform:uppercase;color:#1d3fe0}
+.fo--l{left:30px}.fo--r{right:30px}
+.pn{position:absolute;bottom:14px;right:30px;font:600 10.5px/1 Archivo,sans-serif;font-stretch:75%;
+  color:#1a1714;letter-spacing:.08em}
+.pg:nth-child(even) .pn{right:auto;left:30px}
+
+.txt{font-size:21.5px;line-height:1.33;color:#2335b5}
+.txt p{margin:0 0 .5em}
+.circ{position:relative;display:inline-block;white-space:nowrap;padding:0 .08em;margin:0 .22em}
+.loop{position:absolute;overflow:visible;pointer-events:none}
+.loop path{fill:none;stroke:#2335b5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+a.circ{text-decoration:none;cursor:pointer}
+.und{background:url(assets/riscos/sublinhado-1.svg) left bottom/240px .42em repeat-x;padding-bottom:.08em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.und.u2{background-image:url(assets/riscos/sublinhado-2.svg)}
+.und.u3{background-image:url(assets/riscos/sublinhado-3.svg)}
+
+.date{margin:0 0 2px;font:30px/1 "Reenie Beanie",cursive;color:#2335b5}
+.hello{margin:0;font:58px/1 "Caveat Brush",cursive;color:#2335b5;letter-spacing:.01em}
+.note{margin:0;font:22px/1.02 "Just Another Hand",cursive;color:#2335b5;text-transform:uppercase;letter-spacing:.02em}
+.note.big{font-size:27px}
+.hint{margin:0;font:26px/.95 "Reenie Beanie",cursive;color:#2335b5}
+.caps-b{margin:0 0 2px;font:30px/1 "Just Another Hand",cursive;color:#1a1714;text-transform:uppercase;letter-spacing:.12em}
+.caps-w{margin:0;padding:0 14px;font:27px/.95 "Just Another Hand",cursive;color:#f4f2eb;text-transform:uppercase;letter-spacing:.08em}
+.caps-k{margin:0;font:33px/.9 "Just Another Hand",cursive;color:#1a1714;text-transform:uppercase;letter-spacing:.08em}
+.caps-c{margin:0;font:800 15px/1.06 Archivo,sans-serif;font-stretch:62%;color:#1d3fe0;
+  text-transform:uppercase;text-align:center;letter-spacing:.01em}
+.caps-c.left{text-align:left}
+.redblock{background:#e3342a}
+.closing{margin:0;font:34px/1 "Reenie Beanie",cursive;color:#2335b5}
+.sign{margin:0;font:40px/1 "Reenie Beanie",cursive;color:#2335b5}
+.sign--name{font-size:44px}
+.sign--blog{display:inline-block;margin-top:6px;font-size:34px;text-decoration:none;
+  background:url(assets/riscos/sublinhado-1.svg) left bottom/240px .3em repeat-x;padding-bottom:.1em}
+.golink{display:block;text-decoration:none;cursor:pointer}
+.scrawl{margin:0;font:400 40px/1.15 "Rock Salt",cursive;color:#1d3fe0}
+.scrawl.end{font-size:46px;color:#f4f2eb;line-height:1.3}
+.marker{margin:0;font:400 66px/.86 "Caveat Brush",cursive;color:#2335b5;text-transform:uppercase;letter-spacing:.02em}
+.credits{margin:0;font:700 10.5px/1.35 Archivo,sans-serif;font-stretch:70%;color:#1a1714;
+  text-transform:uppercase;letter-spacing:.06em}
+
+/* cover */
+.cv-photo{mix-blend-mode:multiply}
+.giz{pointer-events:none;opacity:.92}
+.cv-title{margin:0;font:400 38px/1.25 "Rock Salt",cursive;color:#1d3fe0}
+
+/* tape and pasted things */
+.tape{position:absolute;width:96px;height:28px;background:rgba(236,226,196,.82);
+  clip-path:polygon(0 8%,6% 0,12% 10%,20% 2%,30% 9%,42% 1%,55% 8%,66% 0,78% 8%,90% 1%,100% 9%,98% 92%,88% 100%,76% 91%,64% 100%,50% 92%,38% 100%,26% 91%,14% 100%,4% 92%);
+  box-shadow:0 1px 1px rgba(0,0,0,.08);z-index:3}
+.t1{top:-12px;left:-20px;transform:rotate(-32deg)}
+.t2{top:-10px;right:-22px;transform:rotate(28deg)}
+.t3{bottom:-10px;right:-18px;transform:rotate(-26deg)}
+.t4{bottom:-12px;left:-16px;transform:rotate(34deg)}
+.pasted{box-shadow:2px 4px 6px rgba(40,20,10,.28)}
+.pasted img{display:block;width:340px;height:auto}
+
+/* ---------- playlist ---------- */
+.tv{width:262px;padding:9px;background:#f9f8f3;box-shadow:2px 3px 6px rgba(40,20,10,.25)}
+.tv__screen{position:relative;width:244px;height:183px;background:#1a1714;overflow:hidden}
+.tv__screen iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.2)}
+#sp{position:absolute;inset:0;background:#f9f8f3;display:flex;align-items:center}
+#sp[hidden]{display:none}
+#sp iframe{filter:none;position:static;width:100%;height:152px}
+.ctl{display:flex;align-items:center;gap:2px;width:220px;flex-wrap:wrap}
+.cb{display:inline-flex;align-items:center;justify-content:center;border-radius:0}
+.cb--s{width:46px;height:46px}
+.cb--play{width:80px;height:80px;position:relative}
+.cb--play .i-pause{display:none}
+.is-playing .cb--play .i-play{display:none}
+.is-playing .cb--play .i-pause{display:block}
+.cb--sh{margin-left:6px;gap:0;font:20px/1 "Just Another Hand",cursive;text-transform:uppercase;letter-spacing:.04em}
+.cb--sh span{padding:2px 4px}
+.cb--sh[aria-pressed="true"] span{background:url(assets/riscos/circulo-2.svg) center/100% 100% no-repeat}
+.cb:focus-visible,.tr:focus-visible,.st:focus-visible,.bar__b:focus-visible,a:focus-visible{outline:2px dashed #e3342a;outline-offset:3px}
+.now__k{margin:0;font:700 10px/1 Archivo,sans-serif;font-stretch:62%;letter-spacing:.16em;text-transform:uppercase;color:#1d3fe0}
+.now__t{margin:4px 0 0;font:27px/1 "Reenie Beanie",cursive;color:#2335b5;min-height:27px}
+.now__note{margin:6px 0 0;font:17px/1.05 "Just Another Hand",cursive;text-transform:uppercase;letter-spacing:.03em;color:#e3342a}
+
+.list ol{list-style:none;margin:0 0 8px;padding:0}
+.bl__h{display:inline-block;margin:6px 0 3px;padding-bottom:3px;font:400 25px/1 "Just Another Hand",cursive;
+  text-transform:uppercase;letter-spacing:.1em;color:#1a1714;
+  background:url(assets/riscos/sublinhado-1.svg) left bottom/100% 7px no-repeat}
+.bl1 .bl__h,.bl4 .bl__h{background-image:url(assets/riscos/sublinhado-2.svg)}
+.tr{display:block;width:100%;text-align:left;padding:1px 0 1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:20.5px/1.24 "Patrick Hand",cursive;color:#2335b5}
+.tr__n{display:inline-block;min-width:1.6em;font:17px/1 Archivo,sans-serif;font-weight:700;font-stretch:62%;color:#1d3fe0}
+.tr__a{font:18px "Just Another Hand",cursive;letter-spacing:.03em;text-transform:uppercase;color:#4b54a8}
+.tr__sp{font-size:15px;color:#4b54a8}
+.tr:hover .tr__t{background:url(assets/riscos/sublinhado-2.svg) left bottom/100% .3em no-repeat}
+.tr[aria-current="true"] .tr__n{background:url(assets/riscos/circulo-3.svg) center/120% 130% no-repeat}
+.tr[aria-current="true"] .tr__t{background:url(assets/riscos/sublinhado-1.svg) left bottom/100% .34em no-repeat}
+.tr.is-off .tr__t,.tr.is-off .tr__a{text-decoration:line-through 2px #e3342a}
+
+/* ---------- web corners ---------- */
+.st{position:absolute;display:block;text-decoration:none;color:#2335b5}
+.st__n{position:absolute;left:-2px;top:-2px;width:30px;height:30px;padding-top:6px;text-align:center;
+  font:700 15px/1 Archivo,sans-serif;font-stretch:62%;color:#e3342a;
+  background:url(assets/riscos/circulo-1.svg) center/100% 100% no-repeat}
+.st__name{display:block;padding-left:34px;font:31px/1 "Just Another Hand",cursive;text-transform:uppercase;letter-spacing:.06em;color:#1a1714}
+.st__d{display:block;margin-top:3px;font:19px/1.16 "Patrick Hand",cursive}
+.st__h{display:block;margin-top:3px;font:700 10.5px/1 Archivo,sans-serif;font-stretch:62%;letter-spacing:.12em;text-transform:uppercase;color:#1d3fe0}
+.st:hover .st__name{background:url(assets/riscos/sublinhado-1.svg) left bottom/100% .25em no-repeat}
+
+/* ---------- outside the book ---------- */
+.bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:22px;align-items:center;
+  font:24px/1 "Reenie Beanie",cursive;color:#f4f2eb;z-index:10}
+.bar__b{padding:4px 8px;color:#f4f2eb}
+.bar__b[disabled]{opacity:.35;cursor:default}
+.bar__c{font:700 11px/1 Archivo,sans-serif;font-stretch:70%;letter-spacing:.12em}
+.mini{position:fixed;left:14px;top:12px;z-index:10;max-width:60vw;padding:6px 10px 5px;background:#f4f2eb;
+  transform:rotate(-1.2deg);box-shadow:2px 3px 4px rgba(0,0,0,.3);
+  font:22px/1 "Reenie Beanie",cursive;color:#2335b5}
+.mini[hidden]{display:none}
+.mini b{font-weight:400}
+.mini button{margin-left:8px;font:18px/1 "Just Another Hand",cursive;text-transform:uppercase;letter-spacing:.05em;color:#e3342a}
+
+@media (prefers-reduced-motion:reduce){
+  .leaf,.book{transition-duration:.01s}
+  .leaf.turning .shade{animation:none}
+}
+
+.tv__cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px;background:#f0eee8}
+.tv__cover{z-index:3}
+.is-started .tv__cover{display:none}
+.is-file #yt,.is-file #sp{display:none}
